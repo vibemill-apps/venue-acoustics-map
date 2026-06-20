@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VenueVibe — Live Music Venue Ratings</title>
+    <!-- Leaflet CSS fromunpkg (no API key) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #1a1a2e; color: #eee; }
+        #sidebar { width: 320px; padding: 20px; overflow-y: auto; background: #16213e; border-right: 2px solid #0f3460; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+        #sidebar h1 { font-size: 1.5rem; color: #e94560; margin-bottom: 4px; }
+        #sidebar p.subtitle { font-size: 0.85rem; color: #aaa; margin-bottom: 8px; }
+        #filter-select { padding: 8px; background: #0f3460; color: #eee; border: 1px solid #e94560; border-radius: 4px; margin-bottom: 8px; }
+        #map { flex: 1; height: 100vh; }
+        #points-list { display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; }
+        .point-card { background: #1a1a3e; border: 1px solid #0f3460; border-radius: 8px; padding: 10px; cursor: pointer; transition: all 0.2s; }
+        .point-card:hover, .point-card.active { border-color: #e94560; background: #1a1a50; }
+        .point-card h3 { font-size: 1rem; color: #e94560; }
+        .point-card .cat { font-size: 0.7rem; text-transform: uppercase; color: #888; }
+        .point-card .stars { display: flex; gap: 12px; font-size: 0.8rem; margin-top: 4px; flex-wrap: wrap; }
+        .point-card .stars span { background: #0f3460; padding: 2px 6px; border-radius: 4px; }
+        .star-label { color: #ccc; }
+        .star-val { color: #f0c040; font-weight: bold; }
+        #add-form { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #0f3460; border-radius: 8px; margin-top: 8px; }
+        #add-form h3 { font-size: 1rem; margin-bottom: 4px; color: #e94560; }
+        #add-form input, #add-form select, #add-form textarea { padding: 6px; background: #1a1a2e; color: #eee; border: 1px solid #e94560; border-radius: 4px; font-size: 0.9rem; }
+        #add-form textarea { resize: vertical; min-height: 50px; }
+        #add-form button { padding: 8px; background: #e94560; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        #add-form button:hover { background: #c73652; }
+        .leaflet-popup-content-wrapper { background: #1a1a3e !important; color: #eee !important; border: 1px solid #e94560; }
+        .leaflet-popup-tip { background: #1a1a3e !important; border: 1px solid #e94560; }
+        @media (max-width: 768px) { #sidebar { width: 100%; height: 40vh; border-right: none; border-bottom: 2px solid #0f3460; } #map { height: 60vh; } body { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <h1>🎵 VenueVibe</h1>
+        <p class="subtitle">Crowdsourced sound quality ratings for live venues</p>
+        <select id="filter-select">
+            <option value="all">All Venues</option>
+            <option value="bar">Bar</option>
+            <option value="club">Club</option>
+            <option value="diy">DIY</option>
+            <option value="outdoor">Outdoor</option>
+        </select>
+        <div id="points-list"></div>
+        <div id="add-form">
+            <h3>+ Add New Venue</h3>
+            <input type="text" id="new-name" placeholder="Venue name" required>
+            <input type="number" step="any" id="new-lat" placeholder="Latitude (e.g. 40.7128)" required>
+            <input type="number" step="any" id="new-lng" placeholder="Longitude (e.g. -74.0060)" required>
+            <select id="new-category">
+                <option value="bar">Bar</option>
+                <option value="club">Club</option>
+                <option value="diy">DIY</option>
+                <option value="outdoor">Outdoor</option>
+            </select>
+            <div style="display:flex; gap:6px; font-size:0.8rem;">
+                <label>Acoustics (1-5): <input type="number" min="1" max="5" id="new-acoustics" value="3" style="width:50px;"></label>
+                <label>Stage: <input type="number" min="1" max="5" id="new-stage" value="3" style="width:50px;"></label>
+                <label>Vibe: <input type="number" min="1" max="5" id="new-vibe" value="3" style="width:50px;"></label>
+                <label>Engineer: <input type="number" min="1" max="5" id="new-engineer" value="3" style="width:50px;"></label>
+            </div>
+            <textarea id="new-notes" placeholder="Notes (optional)"></textarea>
+            <button id="submit-new">Add Venue</button>
+        </div>
+    </div>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>
+<!-- not sure why -->
